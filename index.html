@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>AimLock Head · HyperVision</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --primary: #ff0000;
+      --primary-dark: #cc0000;
+      --primary-glow: rgba(255, 0, 0, 0.6);
+      --secondary: #1a1a1a;
+      --accent-cyan: #ff3333;
+      --accent-purple: #ff4444;
+      --accent-green: #00cc66;
+      --dark-bg: #000000;
+      --glass-bg: rgba(0, 0, 0, 0.85);
+      --glass-border: rgba(255, 0, 0, 0.4);
+      --text-main: #ffffff;
+      --text-dim: rgba(255, 255, 255, 0.7);
+      --text-muted: rgba(255, 255, 255, 0.4);
+      --card-radius: 25px 0 25px 0;
+      --transition-fast: 0.2s ease;
+      --transition-normal: 0.3s ease;
+    }
+
+    body.theme-red {
+      --primary: #ff0000;
+      --primary-dark: #cc0000;
+      --primary-glow: rgba(255, 0, 0, 0.6);
+      --accent-cyan: #ff3333;
+      --accent-purple: #ff4444;
+      --glass-border: rgba(255, 0, 0, 0.5);
+    }
+    body.theme-cyan {
+      --primary: #00f0ff;
+      --primary-dark: #00b3cc;
+      --primary-glow: rgba(0, 240, 255, 0.6);
+      --accent-cyan: #00ffff;
+      --accent-purple: #0ff0ff;
+      --glass-border: rgba(0, 240, 255, 0.4);
+    }
+    body.theme-purple {
+      --primary: #c084fc;
+      --primary-dark: #a855f7;
+      --primary-glow: rgba(192, 132, 252, 0.6);
+      --accent-cyan: #d8b4fe;
+      --accent-purple: #c084fc;
+      --glass-border: rgba(192, 132, 252, 0.4);
+    }
+    body.theme-dark {
+      --primary: #cccccc;
+      --primary-dark: #999999;
+      --primary-glow: rgba(200,200,200,0.4);
+      --accent-cyan: #dddddd;
+      --accent-purple: #bbbbbb;
+      --glass-border: rgba(200,200,200,0.3);
+    }
+
+    html {
+      height: 100%;
+      overflow: hidden;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+
+    body {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #000;
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-overflow-scrolling: touch;
+      transition: background 0.2s ease;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('https://sf-static.upanhlaylink.com/img/image_20260118ef43d2af02fb7b647db26ffa7e2099e7.jpg') no-repeat center center fixed;
+      background-size: cover;
+      opacity: 0.35;
+      z-index: -2;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(15px);
+      z-index: -1;
+    }
+
+    body::-webkit-scrollbar {
+      width: 4px;
+    }
+    body::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    body::-webkit-scrollbar-thumb {
+      background: var(--primary);
+      border-radius: 4px;
+    }
+
+    .aurora-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .aurora-blob {
+      position: absolute;
+      width: 60vw;
+      height: 60vw;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.15;
+      animation: auroraFloat 25s infinite ease-in-out;
+    }
+    .blob-1 {
+      background: radial-gradient(circle, var(--primary), transparent);
+      top: -30%;
+      left: -20%;
+      animation-delay: 0s;
+    }
+    .blob-2 {
+      background: radial-gradient(circle, #ff4444, transparent);
+      bottom: -30%;
+      right: -20%;
+      width: 80vw;
+      height: 80vw;
+      animation-delay: -8s;
+    }
+    .blob-3 {
+      background: radial-gradient(circle, #660000, transparent);
+      top: 40%;
+      left: 50%;
+      width: 90vw;
+      height: 90vw;
+      animation-delay: -15s;
+    }
+    @keyframes auroraFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(5%, 5%) scale(1.1); }
+      66% { transform: translate(-5%, -3%) scale(0.95); }
+    }
+
+    #particles-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .container {
+      position: relative;
+      z-index: 10;
+      max-width: 500px;
+      margin: 0 auto;
+      min-height: 100%;
+      padding: 16px 12px 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--card-radius);
+      padding: 18px 16px;
+      transition: var(--transition-normal);
+      position: relative;
+      overflow: hidden;
+    }
+    .glass-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--primary), var(--accent-cyan), transparent);
+      opacity: 0.8;
+    }
+
+    .header {
+      text-align: center;
+      padding: 20px 16px;
+    }
+    .app-title {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .app-sub {
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .app-main {
+      font-size: 26px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff, var(--primary), var(--accent-cyan));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: 1px;
+      text-shadow: 0 0 30px rgba(255,0,0,0.3);
+    }
+    .app-game {
+      font-size: 10px;
+      color: var(--accent-cyan);
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .beauty-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.96);
+      backdrop-filter: blur(20px);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      visibility: hidden;
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+    .beauty-modal.active {
+      visibility: visible;
+      opacity: 1;
+    }
+    .beauty-modal-card {
+      background: linear-gradient(135deg, rgba(10,10,10,0.98), rgba(30,0,0,0.98));
+      border: 1px solid var(--primary);
+      border-radius: 32px;
+      width: 320px;
+      max-width: 85%;
+      padding: 28px 24px;
+      text-align: center;
+      transform: scale(0.9);
+      transition: transform 0.3s cubic-bezier(0.34, 1.2, 0.64, 1);
+      box-shadow: 0 0 60px rgba(255,0,0,0.3);
+    }
+    .beauty-modal.active .beauty-modal-card {
+      transform: scale(1);
+    }
+    .beauty-modal-icon {
+      width: 70px;
+      height: 70px;
+      background: rgba(255,0,0,0.15);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 32px;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    .beauty-modal-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #fff, var(--primary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .beauty-modal-message {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-bottom: 24px;
+    }
+    .beauty-modal-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+    .beauty-btn {
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      flex: 1;
+    }
+    .beauty-btn-cancel {
+      background: rgba(255,255,255,0.1);
+      color: var(--text-dim);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .beauty-btn-danger {
+      background: linear-gradient(135deg, #ff0000, #990000);
+      color: white;
+    }
+    .beauty-btn-primary {
+      background: linear-gradient(135deg, var(--primary), #ff4444);
+      color: white;
+    }
+
+    .toast-notification {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      background: linear-gradient(135deg, #000000 0%, #1a0000 100%);
+      border: 1px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px 20px;
+      min-width: 280px;
+      max-width: 90%;
+      z-index: 10001;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 0 30px rgba(255, 0, 0, 0.5);
+      backdrop-filter: blur(20px);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .toast-notification.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    .toast-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      animation: iconPop 0.4s ease;
+    }
+    .toast-icon.success { background: rgba(0, 204, 102, 0.15); color: #00cc66; }
+    .toast-icon.error { background: rgba(255, 0, 0, 0.2); color: #ff0000; }
+    .toast-icon.info { background: rgba(255, 51, 51, 0.15); color: #ff3333; }
+    .toast-content { flex: 1; }
+    .toast-title { font-size: 12px; font-weight: 800; letter-spacing: 1px; }
+    .toast-message { font-size: 10px; color: var(--text-muted); margin-top: 3px; }
+    .toast-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), #ff4444);
+      width: 100%;
+      border-radius: 0 0 12px 12px;
+      animation: toastProgress 2.5s linear forwards;
+    }
+    @keyframes toastProgress {
+      0% { width: 100%; }
+      100% { width: 0%; }
+    }
+    @keyframes iconPop {
+      0% { transform: scale(0.5); opacity: 0; }
+      80% { transform: scale(1.2); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .announce {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, rgba(255,0,0,0.15), rgba(0,0,0,0.5));
+      border-color: var(--primary);
+      animation: pulseGlow 2s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 5px var(--primary-glow); border-color: rgba(255,0,0,0.4); }
+      50% { box-shadow: 0 0 20px var(--primary-glow); border-color: var(--primary); }
+    }
+    .announce-content { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .announce-title { font-weight: 700; font-size: 13px; }
+    .announce-tags { display: flex; gap: 8px; }
+    .tag {
+      background: rgba(255,0,0,0.2);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+    }
+    .announce-close {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+    .announce-close:hover { color: var(--primary); transform: scale(1.1); }
+    .hidden { display: none !important; }
+
+    .tab-content { display: none; animation: fadeIn 0.4s ease; }
+    .active-tab { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .profile-card {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .profile-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .profile-avatar {
+      position: relative;
+      width: 70px;
+      height: 70px;
+    }
+    .profile-avatar img {
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--primary);
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+    .status-dot {
+      position: absolute; bottom: 3px; right: 3px; width: 14px; height: 14px;
+      background: var(--accent-green); border-radius: 50%; border: 2px solid var(--dark-bg);
+      animation: statusBlink 1.5s infinite;
+    }
+    @keyframes statusBlink { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+    .profile-info h4 { font-size: 20px; font-weight: 800; }
+    .profile-info p { font-size: 12px; color: var(--text-dim); }
+
+    .info-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .info-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .info-value {
+      font-weight: 700;
+      font-family: monospace;
+      font-size: 13px;
+      background: rgba(0,0,0,0.5);
+      padding: 5px 12px;
+      border-radius: 20px;
+    }
+    .premium-value {
+      color: var(--accent-green);
+      text-shadow: 0 0 5px rgba(0,255,157,0.3);
+    }
+    .key-value {
+      color: var(--accent-cyan);
+      letter-spacing: 1px;
+    }
+    .badge-active {
+      background: rgba(0,255,157,0.15);
+      color: #00ff9d;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .admin-links { display: flex; gap: 12px; margin-top: 10px; }
+    .admin-links a {
+      background: rgba(255,0,0,0.1);
+      padding: 8px 14px;
+      border-radius: 30px;
+      font-size: 12px;
+      text-decoration: none;
+      color: var(--text-main);
+      transition: var(--transition-fast);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid transparent;
+    }
+    .admin-links a:hover { background: var(--primary); border-color: #fff; transform: translateY(-2px); box-shadow: 0 0 15px var(--primary-glow); }
+
+    .btn-logout {
+      background: rgba(255,0,0,0.15);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 12px 20px;
+      border-radius: 30px;
+      width: 100%;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition-fast);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .btn-logout:hover { background: var(--primary); color: white; box-shadow: 0 0 20px var(--primary-glow); }
+
+    .btn-mega-start {
+      background: linear-gradient(135deg, #ff0000, #990000);
+      border: none;
+      width: 100%;
+      padding: 16px;
+      border-radius: 50px;
+      color: white;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition-normal);
+      margin-top: 20px;
+    }
+    .btn-mega-start:hover { transform: scale(1.02); box-shadow: 0 0 35px var(--primary-glow); }
+    .btn-glow {
+      position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      animation: btnShine 3s infinite;
+    }
+    @keyframes btnShine { 0%{left:-100%;} 20%,100%{left:100%;} }
+
+    .section-title { font-size: 14px; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; color: var(--text-dim); letter-spacing: 1px; }
+    .icon-primary { color: var(--primary); }
+    
+    .functions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .function-item {
+      background: rgba(10, 10, 20, 0.7);
+      border-radius: 20px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      border: 1px solid rgba(255, 42, 42, 0.3);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .function-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,42,42,0.2), transparent);
+      transition: left 0.5s ease;
+    }
+    .function-item:hover::before { left: 100%; }
+    .function-item:hover { 
+      border-color: var(--primary); 
+      transform: translateY(-3px); 
+      background: rgba(255, 42, 42, 0.12);
+      box-shadow: 0 8px 25px rgba(255, 0, 0, 0.25);
+    }
+    .function-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .function-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, rgba(255, 42, 42, 0.25), rgba(0, 0, 0, 0.4));
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: var(--primary);
+      transition: all 0.3s;
+    }
+    .function-item:hover .function-icon {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px rgba(255,0,0,0.5);
+    }
+    .function-text-wrap {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .function-text {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #fff, #ff6666);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .desc-text {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 56px;
+      height: 28px;
+      flex-shrink: 0;
+      align-self: flex-end;
+    }
+    .toggle-input {
+      display: none;
+    }
+    .toggle-label {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 34px;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .toggle-slider {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 22px;
+      height: 22px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+    .toggle-input:checked + .toggle-label {
+      background: linear-gradient(135deg, #ff2a2a, #cc0000);
+      border-color: #ff2a2a;
+      box-shadow: 0 0 14px rgba(255, 42, 42, 0.6);
+    }
+    .toggle-input:checked + .toggle-label .toggle-slider {
+      transform: translateX(28px);
+      background: white;
+      box-shadow: 0 0 6px rgba(255,255,255,0.8);
+    }
+
+    .device-radio-group { display: flex; gap: 15px; justify-content: center; }
+    .device-radio { cursor: pointer; }
+    .device-radio input { display: none; }
+    .device-box {
+      background: rgba(255,255,255,0.05);
+      padding: 10px 20px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+    .device-radio input:checked + .device-box {
+      background: linear-gradient(135deg, #ff0000, #990000);
+      border-color: #fff;
+      box-shadow: 0 0 15px var(--primary-glow);
+    }
+
+    .sensi-item { margin-bottom: 20px; }
+    .slider-header { display: flex; justify-content: space-between; margin-bottom: 12px; }
+    .sensi-label { font-size: 12px; font-weight: 600; }
+    .slider-val-display { font-size: 12px; color: var(--accent-cyan); font-weight: 700; }
+    .modern-slider {
+      width: 100%; height: 4px;
+      -webkit-appearance: none;
+      background: rgba(255,255,255,0.1);
+      border-radius: 4px;
+      outline: none;
+    }
+    .modern-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--primary);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--primary-glow);
+      border: 2px solid #fff;
+    }
+
+    .console-mobile { margin-top: 8px; }
+    .cm-grid { display: flex; flex-direction: column; gap: 12px; }
+    .glass-subpanel {
+      background: rgba(0,0,0,0.5);
+      border-radius: 16px;
+      padding: 12px;
+      border: 1px solid var(--glass-border);
+    }
+    .monitor-subtitle { font-size: 11px; color: var(--text-muted); margin-bottom: 12px; letter-spacing: 1px; }
+    .cm-charts { display: flex; flex-direction: column; gap: 15px; }
+    .cm-chart-box canvas { width: 100%; height: auto; background: rgba(0,0,0,0.3); border-radius: 8px; }
+    .cm-chart-header { display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 6px; }
+    .text-cyan { color: var(--accent-cyan); }
+    .text-purple { color: var(--accent-purple); }
+    .cm-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .cm-btn {
+      background: rgba(255,0,0,0.15);
+      border: 1px solid var(--accent-cyan);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      cursor: pointer;
+      transition: var(--transition-fast);
+    }
+    .cm-btn:hover { background: var(--accent-cyan); color: black; box-shadow: 0 0 10px var(--accent-cyan); }
+    .monitor-pill { background: rgba(0,0,0,0.4); padding: 6px 12px; border-radius: 20px; font-size: 11px; }
+    .cm-console { height: 100px; overflow-y: auto; font-family: monospace; font-size: 10px; color: var(--accent-cyan); padding: 8px; }
+    .console-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 10px; color: var(--text-muted); }
+    .console-dot { width: 8px; height: 8px; background: var(--accent-green); border-radius: 50%; animation: blink 1s infinite; }
+    @keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+    .booster-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0,0,0,0.5);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .booster-left { display: flex; align-items: center; gap: 12px; }
+    .booster-icon { width: 45px; height: 45px; border-radius: 12px; object-fit: cover; }
+    .booster-btn {
+      background: linear-gradient(135deg, #ff0000, #990000);
+      border: none; padding: 8px 20px; border-radius: 30px;
+      color: white; font-weight: 700; cursor: pointer; transition: var(--transition-fast);
+    }
+    .booster-btn:hover { transform: scale(1.05); box-shadow: 0 0 20px var(--primary-glow); }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      max-width: 500px; margin: 0 auto;
+      display: flex; justify-content: space-around;
+      background: rgba(0,0,0,0.95);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--primary);
+      padding: 8px 12px 20px;
+      z-index: 100;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      color: var(--text-dim); cursor: pointer; transition: var(--transition-fast);
+      font-size: 12px;
+    }
+    .nav-item i { font-size: 22px; }
+    .nav-item.active-nav {
+      color: var(--primary);
+      text-shadow: 0 0 10px var(--primary-glow);
+      transform: translateY(-3px);
+    }
+
+    .fullscreen-modal {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.96);
+      backdrop-filter: blur(15px);
+      z-index: 2000;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .fullscreen-modal.hidden { display: none; }
+    .modal-ring-container {
+      position: relative; width: 100px; height: 100px; margin: 0 auto 20px;
+    }
+    .modal-ring {
+      position: absolute; border-radius: 50%; animation: spin 2s linear infinite;
+    }
+    .modal-ring.outer { width: 100%; height: 100%; border: 2px solid transparent; border-top-color: var(--primary); border-right-color: #ff4444; }
+    .modal-ring.inner { width: 70%; height: 70%; top: 15%; left: 15%; border: 2px solid transparent; border-bottom-color: var(--primary); border-left-color: #ff4444; animation-direction: reverse; }
+    @keyframes spin { 0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);} }
+    .modal-center-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 32px; color: var(--primary); }
+    .progress-container { width: 100%; height: 4px; background: rgba(255,255,255,0.2); border-radius: 4px; margin: 20px 0 10px; overflow: hidden; }
+    .progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #ff0000, #ff4444); transition: width 0.05s linear; }
+
+    .seq-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 10px; }
+    .seq-bar-bg { flex: 1; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+    .seq-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #ff0000, #ff4444); transition: width 0.05s linear; }
+
+    .neon-mouse-trail {
+      position: absolute; width: 8px; height: 8px;
+      background: var(--primary); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      filter: blur(2px);
+      animation: trailFade 0.6s ease-out forwards;
+    }
+    @keyframes trailFade { 0%{opacity:0.9;transform:scale(1);} 100%{opacity:0;transform:scale(2.5);} }
+
+    #virtual-crosshair-overlay { transition: transform 0.05s linear; }
+    #xh-draw { transition: transform 0.05s linear, border-color 0.1s; }
+
+    .footer { text-align: center; font-size: 10px; color: var(--text-muted); margin-top: 16px; }
+    .center { justify-content: center; }
+
+    .login-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.98);
+      backdrop-filter: blur(20px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 3000;
+      transition: 0.4s;
+    }
+    .login-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--primary);
+      border-radius: var(--card-radius);
+      padding: 40px 30px;
+      width: 90%;
+      max-width: 380px;
+      text-align: center;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 0 60px rgba(255,0,0,0.3);
+      animation: slideUp 0.5s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .login-icon {
+      font-size: 75px;
+      color: var(--primary);
+      margin-bottom: 20px;
+      text-shadow: 0 0 30px var(--primary-glow);
+      animation: iconPulse 2s infinite;
+    }
+    @keyframes iconPulse {
+      0%,100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .login-card h2 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #fff, #ff0000, #ff4444);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .login-input {
+      width: 100%;
+      padding: 14px 20px;
+      margin: 20px 0;
+      background: rgba(0,0,0,0.5);
+      border: 1px solid var(--primary);
+      border-radius: 50px;
+      color: white;
+      font-size: 14px;
+      text-align: center;
+      font-family: monospace;
+      letter-spacing: 1px;
+      transition: 0.2s;
+    }
+    .login-input:focus {
+      outline: none;
+      border-color: #ff4444;
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+    .login-btn {
+      background: linear-gradient(135deg, #ff0000, #990000);
+      border: none;
+      padding: 14px;
+      width: 100%;
+      border-radius: 50px;
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .login-btn:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 25px var(--primary-glow);
+    }
+    .login-error {
+      color: var(--primary);
+      font-size: 12px;
+      margin-top: 15px;
+    }
+    .login-note {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 20px;
+    }
+
+    .theme-picker {
+      position: fixed;
+      bottom: 80px;
+      right: 12px;
+      z-index: 1000;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      border-radius: 40px;
+      padding: 6px 12px;
+      display: flex;
+      gap: 12px;
+      border: 1px solid var(--glass-border);
+    }
+    .theme-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+    }
+    .theme-btn.active-theme {
+      transform: scale(1.2);
+      border-color: white;
+      box-shadow: 0 0 10px white;
+    }
+    .theme-red { background: #ff0000; }
+    .theme-cyan { background: #00f0ff; }
+    .theme-purple { background: #c084fc; }
+    .theme-dark { background: #888888; }
+
+    @media (max-width: 480px) {
+      .functions-grid { grid-template-columns: 1fr; }
+      .glass-panel { padding: 14px; }
+      .app-main { font-size: 20px; }
+      .theme-picker { bottom: 70px; right: 8px; padding: 4px 8px; gap: 8px; }
+      .theme-btn { width: 28px; height: 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="aurora-bg">
+  <div class="aurora-blob blob-1"></div>
+  <div class="aurora-blob blob-2"></div>
+  <div class="aurora-blob blob-3"></div>
+</div>
+<canvas id="particles-canvas"></canvas>
+
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-card">
+    <div class="login-icon"><i class="fas fa-key"></i></div>
+    <h2>AIMLOCK HEAD</h2>
+    <p style="font-size: 12px; color: #aaa;">Nhập key để kích hoạt</p>
+    <input type="text" id="licenseKey" class="login-input" placeholder="XXX-XXXX-XXXX-XXXX" autocomplete="off">
+    <button class="login-btn" id="activateBtn"><i class="fas fa-rocket"></i> KÍCH HOẠT</button>
+    <div id="loginError" class="login-error"></div>
+    <div class="login-note"><i class="fas fa-shield-alt"></i> Hệ Thống Bảo Mật Nhận Diện Thời Gian Và HWID Thiết Bị</div>
+  </div>
+</div>
+
+<div class="main-app" id="mainApp" style="display: none;">
+  <div class="container" id="main-panel">
+    <header class="header glass-panel">
+      <div class="app-title">
+        <span class="app-sub">OPTIMIZER BOOSTER</span>
+        <span class="app-main">AimLock Head</span>
+        <span class="app-game">FREE FIRE EXCLUSIVE</span>
+      </div>
+    </header>
+
+    <div id="announce-bar" class="announce hidden glass-panel">
+      <div class="announce-content">
+        <i class="fas fa-bolt"></i>
+        <span class="announce-title">HỆ THỐNG ĐÃ SẴN SÀNG</span>
+        <div class="announce-tags"><span class="tag">AI Aim</span><span class="tag">120 FPS</span></div>
+      </div>
+      <button class="announce-close" id="announce-close"><i class="fas fa-times"></i></button>
+    </div>
+
+    <main class="main-content">
+      <div id="tab-info" class="tab-content active-tab">
+        <div class="glass-panel profile-card">
+          <div class="profile-header">
+            <div class="profile-avatar">
+              <img src="https://i.ibb.co/GQ4ssyyp/4-C00100-B-B14-B-43-BF-B1-CD-A0-D0-F408-D7-CA.png" alt="Admin" onerror="this.src='https://i.ibb.co/GQ4ssyyp/4-C00100-B-B14-B-43-BF-B1-CD-A0-D0-F408-D7-CA.png'">
+              <div class="status-dot"></div>
+            </div>
+            <div class="profile-info">
+              <h4>Nguyen Tien Thanh</h4>
+              <p><i class="fa-solid fa-circle-user"></i> Mua Key-File Ibox Thành Nha</p>
+            </div>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-row">
+              <span class="info-label"><i class="fas fa-microchip"></i> HWID (Mã máy)</span>
+              <span class="info-value" id="hwid-display">637FB538...</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label"><i class="fas fa-tag"></i> KEY đang dùng</span>
+              <span class="info-value key-value" id="current-key-display-pro">6-5DF7</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label"><i class="fas fa-hourglass-half"></i> Thời gian còn lại</span>
+              <span class="info-value premium-value" id="time-left-display">Vĩnh viễn</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label"><i class="fas fa-calendar-alt"></i> Hạn sử dụng</span>
+              <span class="info-value" id="expiry-display-pro">Vĩnh viễn</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label"><i class="fas fa-gem"></i> Loại key / Gói</span>
+              <span class="info-value premium-value" id="package-type-display">Vĩnh Viễn</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label"><i class="fas fa-check-circle"></i> Trạng thái</span>
+              <span class="badge-active" id="status-badge-display"><i class="fas fa-check"></i> ACTIVE</span>
+            </div>
+          </div>
+
+          <div class="admin-links">
+            <a href="https://www.facebook.com/share/18ULWMHnLz/?mibextid=wwXIfr" target="_blank"><i class="fab fa-facebook"></i> Facebook</a>
+            <a href="https://zalo.me/0337145332" target="_blank"><i class="fas fa-comment-dots"></i> Zalo</a>
+          </div>
+
+          <button class="btn-logout" id="logoutBtn"><i class="fas fa-power-off"></i> THOÁT APP</button>
+          <button class="btn-logout" style="margin-top: 10px; background: rgba(255,255,255,0.08); border-color: #ff6600; color: #ff6600;" id="newKeyBtn"><i class="fas fa-plus-circle"></i> KÍCH HOẠT KEY MỚI</button>
+        </div>
+
+        <button id="btn-start-turbo" class="btn-mega-start"><i class="fas fa-rocket"></i> START<div class="btn-glow"></div></button>
+        <div class="footer">© NGUYEN TIEN THANH</div>
+      </div>
+
+      <div id="tab-aimlock" class="tab-content">
+        <section class="section glass-panel">
+          <h2 class="section-title"><i class="fas fa-crosshairs icon-primary"></i> MODULE TẤN CÔNG</h2>
+          <div class="functions-grid" id="functions-grid"></div>
+        </section>
+      </div>
+
+      <div id="tab-optimize" class="tab-content">
+        <section class="section glass-panel device-selector-container">
+          <h2 class="section-title"><i class="fas fa-mobile-alt icon-primary"></i> THIẾT BỊ :</h2>
+          <div class="device-radio-group">
+            <label class="device-radio"><input type="radio" name="dev-type" class="dev-radio-input" value="iPhone" checked><div class="device-box"><i class="fab fa-apple"></i> iPhone</div></label>
+            <label class="device-radio"><input type="radio" name="dev-type" class="dev-radio-input" value="Android"><div class="device-box"><i class="fab fa-android"></i> Android</div></label>
+          </div>
+        </section>
+
+        <section class="section glass-panel">
+          <div class="sensi-item"><div class="sensi-content" style="flex-direction:column"><div class="slider-header"><div style="display:flex;align-items:center;gap:8px"><div class="sensi-icon"><i class="fas fa-sliders-h"></i></div><span class="sensi-label">TĂNG TỐC AIMLOCK</span></div><div class="slider-val-display" id="engine-val-display">Performance</div></div><div class="slider-container"><input type="range" id="engine-slider" class="modern-slider" min="1" max="3" step="1" value="1"></div></div></div>
+          <div class="sensi-item"><div class="sensi-content" style="flex-direction:column"><div class="slider-header"><div style="display:flex;align-items:center;gap:8px"><div class="sensi-icon"><i class="fas fa-compress-arrows-alt"></i></div><span class="sensi-label">DPI PRO</span></div><div class="slider-val-display" id="dpi-val-display">1.0x</div></div><div class="slider-container"><input type="range" id="dpi-slider" class="modern-slider" min="1" max="5" step="1" value="1"></div></div></div>
+        </section>
+
+        <section class="section glass-panel" id="extra-section">
+          <h2 class="section-title"><i class="fas fa-microchip icon-primary"></i> SYSTEM</h2>
+          <div class="console-mobile">
+            <div class="cm-grid">
+              <div class="cm-panel cm-panel-charts glass-subpanel">
+                <h4 class="monitor-subtitle">Realtime Telemetry</h4>
+                <div class="cm-charts">
+                  <div class="cm-chart-box">
+                    <div class="cm-chart-header">
+                      <div class="cm-label">CPU Load <span id="cm-cpu-text" class="text-cyan">--%</span></div>
+                    </div>
+                    <canvas id="cm-cpu-canvas" width="900" height="100"></canvas>
+                  </div>
+                  <div class="cm-chart-box">
+                    <div class="cm-chart-header">
+                      <div class="cm-label">RAM Usage <span id="cm-ram-text" class="text-purple">--</span></div>
+                    </div>
+                    <canvas id="cm-ram-canvas" width="900" height="100"></canvas>
+                  </div>
+                </div>
+              </div>
+              <div class="cm-topbar glass-subpanel">
+                <div class="cm-controls">
+                  <button id="cm-btn-ram" class="cm-btn"><i class="fas fa-trash-alt"></i> Dọn RAM</button>
+                  <button id="cm-btn-cpu" class="cm-btn"><i class="fas fa-microchip"></i> Dọn CPU</button>
+                  <button id="cm-btn-fps" class="cm-btn"><i class="fas fa-chart-line"></i> Lock FPS: OFF</button>
+                  <div class="monitor-pill"><span>FPS:</span><b id="cm-fps-now">--</b><span> | </span><b id="cm-mode-now">Unlocked</b></div>
+                </div>
+              </div>
+              <div class="cm-panel cm-panel-console glass-subpanel">
+                <div class="console-header"><span class="console-dot"></span><span>TERMINAL</span></div>
+                <div id="cm-console" class="cm-console"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section glass-panel launcher-section">
+          <h2 class="section-title center"><i class="fas fa-play icon-primary"></i> GAME LAUNCHER</h2>
+          <div class="booster-card"><div class="booster-left"><img src="https://i.ibb.co/4ZVWVqm8/IMG-1663.jpg" class="booster-icon"><span>FREE FIRE</span></div><button class="booster-btn" onclick="launchGameWithAnim('ff')"><i class="fas fa-bolt"></i> PLAY</button></div>
+          <div class="booster-card"><div class="booster-left"><img src="https://i.ibb.co/chQpJKC7/IMG-1662.jpg" class="booster-icon"><span>FREE FIRE MAX</span></div><button class="booster-btn" onclick="launchGameWithAnim('ffmax')"><i class="fas fa-bolt"></i> PLAY</button></div>
+        </section>
+      </div>
+
+      <div id="tab-crosshair" class="tab-content">
+        <section class="section glass-panel">
+          <h2 class="section-title"><i class="fas fa-bullseye icon-primary"></i> VIRTUAL CROSSHAIR</h2>
+          <div class="function-item" style="margin-bottom:20px; flex-direction:row; align-items:center;">
+            <div class="function-content" style="flex:1">
+              <div class="function-icon"><i class="fas fa-eye"></i></div>
+              <div class="function-text-wrap">
+                <span class="function-text">HIỂN THỊ TÂM ẢO</span>
+                <span class="desc-text">Overlay tâm ngắm lên màn hình</span>
+              </div>
+            </div>
+            <div class="toggle-switch">
+              <input type="checkbox" id="crosshair-toggle" class="toggle-input">
+              <label for="crosshair-toggle" class="toggle-label"><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+          <div class="sensi-item">
+            <div class="sensi-content" style="flex-direction:column">
+              <div class="slider-header">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="sensi-icon"><i class="fas fa-expand"></i></div>
+                  <span class="sensi-label">KÍCH CỠ TÂM</span>
+                </div>
+                <div class="slider-val-display" id="xh-size-val">1.0x</div>
+              </div>
+              <div class="slider-container"><input type="range" id="xh-size-slider" class="modern-slider" min="0.5" max="3" step="0.1" value="1"></div>
+            </div>
+          </div>
+          <div class="sensi-item">
+            <div class="sensi-content" style="flex-direction:column">
+              <div class="slider-header">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="sensi-icon"><i class="fas fa-arrows-alt-h"></i></div>
+                  <span class="sensi-label">VỊ TRÍ X (NGANG)</span>
+                </div>
+                <div class="slider-val-display" id="xh-x-val">0</div>
+              </div>
+              <div class="slider-container"><input type="range" id="xh-x-slider" class="modern-slider" min="-200" max="200" step="1" value="0"></div>
+            </div>
+          </div>
+          <div class="sensi-item">
+            <div class="sensi-content" style="flex-direction:column">
+              <div class="slider-header">
+                <div style="display:flex;align-items:center;gap:8px">
+                  <div class="sensi-icon"><i class="fas fa-arrows-alt-v"></i></div>
+                  <span class="sensi-label">VỊ TRÍ Y (DỌC)</span>
+                </div>
+                <div class="slider-val-display" id="xh-y-val">0</div>
+              </div>
+              <div class="slider-container"><input type="range" id="xh-y-slider" class="modern-slider" min="-200" max="200" step="1" value="0"></div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:25px;padding:0 10px">
+            <span class="sensi-label">MÀU SẮC CHỦ ĐẠO</span>
+            <input type="color" id="xh-color-picker" value="#ff0000" style="border:none;background:none;width:45px;height:45px;cursor:pointer">
+          </div>
+        </section>
+      </div>
+
+      <div id="virtual-crosshair-overlay" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:9999;display:none">
+        <div id="xh-draw" style="width:24px;height:24px;border:2.5px solid #ff0000;border-radius:50%;position:relative;box-shadow:0 0 10px rgba(255,0,0,0.5)">
+          <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:5px;height:5px;background:#ff0000;border-radius:50%"></div>
+        </div>
+      </div>
+    </main>
+
+    <div class="bottom-nav">
+      <div class="nav-item active-nav" onclick="switchTab('tab-info', this)"><i class="fas fa-user-astronaut"></i><span>Profile</span></div>
+      <div class="nav-item" onclick="switchTab('tab-aimlock', this)"><i class="fas fa-crosshairs"></i><span>Aimlock</span></div>
+      <div class="nav-item" onclick="switchTab('tab-optimize', this)"><i class="fas fa-microchip"></i><span>System</span></div>
+      <div class="nav-item" onclick="switchTab('tab-crosshair', this)"><i class="fas fa-bullseye"></i><span>Crosshair</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="theme-picker" id="themePicker">
+  <div class="theme-btn theme-red" data-theme="red"></div>
+  <div class="theme-btn theme-cyan" data-theme="cyan"></div>
+  <div class="theme-btn theme-purple" data-theme="purple"></div>
+  <div class="theme-btn theme-dark" data-theme="dark"></div>
+</div>
+
+<div id="universal-modal" class="fullscreen-modal hidden"><div class="universal-content"><div class="modal-ring-container"><div class="modal-ring outer"></div><div class="modal-ring inner"></div><i class="fas fa-crosshairs modal-center-icon"></i></div><h3 id="um-title">ACTIVATING</h3><div class="progress-container"><div class="progress-bar" id="um-progress"></div></div><div class="progress-text" id="um-text">0%</div></div></div>
+<div id="launch-sequence-modal" class="fullscreen-modal hidden"><div class="launch-sequence-content"><h3 style="color:var(--primary);letter-spacing:2px;margin-bottom:20px">OPTIMIZING LAUNCH SEQUENCE</h3><div class="seq-row"><span>CPU PRIORITY</span><div class="seq-bar-bg"><div class="seq-bar-fill" id="seq-cpu"></div></div><span id="seq-cpu-txt">0%</span></div><div class="seq-row"><span>NETWORK ROUTING</span><div class="seq-bar-bg"><div class="seq-bar-fill" id="seq-net"></div></div><span id="seq-net-txt">0%</span></div><div class="seq-row"><span>RAM FLUSH</span><div class="seq-bar-bg"><div class="seq-bar-fill" id="seq-ram"></div></div><span id="seq-ram-txt">0%</span></div></div></div>
+
+<script src="app.obf.js" defer></script>
+</body>
+</html>
